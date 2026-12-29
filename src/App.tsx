@@ -1,0 +1,79 @@
+import { useEffect, useReducer, useRef, useState } from 'react'
+import { ReadingSetup } from './components/ReadingSetup'
+import { ReadingRitual } from './components/ReadingRitual'
+import { CardPicker } from './components/CardPicker'
+import { ReadingResults } from './components/ReadingResults'
+import { deck } from './tarot/deck'
+import { initialReadingState, readingReducer } from './tarot/reading'
+import { cut, shuffle } from './tarot/shuffle'
+import './App.css'
+
+function App() {
+  const [started, setStarted] = useState(false)
+  const [state, dispatch] = useReducer(readingReducer, undefined, initialReadingState)
+  const mainRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    if (started) mainRef.current?.focus()
+  }, [started, state.stage])
+
+  function automaticRitual() {
+    let remaining = [...state.remaining]
+    const steps: ({ type: 'shuffle'; cards: typeof remaining } | { type: 'cut'; index: number })[] = []
+    for (let step = state.ritualStep; step < 12; step++) {
+      if (step % 2 === 0) {
+        remaining = shuffle(remaining, Math.random)
+        steps.push({ type: 'shuffle', cards: remaining })
+      } else {
+        const index = Math.floor(Math.random() * (remaining.length - 1)) + 1
+        remaining = cut(remaining, index)
+        steps.push({ type: 'cut', index })
+      }
+    }
+    dispatch({ type: 'automatic', steps })
+  }
+
+  return (
+    <div className="app-shell">
+      <header className="site-header">
+        <a className="brand" href="#" onClick={(event) => { event.preventDefault(); dispatch({ type: 'reset' }); setStarted(false) }}>
+          <span className="brand-mark">✦</span><span>THE <strong>ARCANA</strong><small>A MOMENT FOR YOU</small></span>
+        </a>
+        <span className="header-note">AN INTUITIVE TAROT EXPERIENCE</span>
+        <span className="header-stars" aria-hidden="true">✦ &nbsp; ☾ &nbsp; ✦</span>
+      </header>
+      <main ref={mainRef} tabIndex={-1} className="main-content">
+        {!started ? (
+          <section className="welcome">
+            <div className="welcome-stars" aria-hidden="true">✧ &nbsp; ☾ &nbsp; ✧</div>
+            <p className="eyebrow">A LITTLE SPACE FOR SELF-DISCOVERY</p>
+            <h1>Look within.<br /><em>Find your meaning.</em></h1>
+            <p className="lead">A quiet moment, a question in your heart, and a little guidance from the cards.</p>
+            <button className="primary-button" onClick={() => setStarted(true)}>Begin your reading <span aria-hidden="true">↗</span></button>
+            <div className="hero-cards" aria-hidden="true">
+              <div className="hero-card card-left"><div>✦<span>☾</span>THE MOON</div></div>
+              <div className="hero-card card-center"><div>✦<span>☼</span>THE SUN</div></div>
+              <div className="hero-card card-right"><div>✦<span>✧</span>THE STAR</div></div>
+            </div>
+            <p className="welcome-footnote"><span>✦</span> &nbsp; A RITUAL FOR REFLECTION &nbsp; <span>✦</span></p>
+          </section>
+        ) : (
+          <>
+            {state.stage === 'setup' && <ReadingSetup state={state} dispatch={dispatch} onStart={(significatorId, facing) => dispatch({
+              type: 'start',
+              cards: state.spreadId === 'celtic-cross' ? deck : shuffle(deck, Math.random),
+              significatorId,
+              facing,
+            })} />}
+            {state.stage === 'ritual' && <ReadingRitual state={state} dispatch={dispatch} onAutomatic={automaticRitual} />}
+            {(state.stage === 'drawing' || state.stage === 'ready') && <CardPicker state={state} dispatch={dispatch} />}
+            {state.stage === 'results' && <ReadingResults state={state} onReset={() => dispatch({ type: 'reset' })} />}
+          </>
+        )}
+      </main>
+      <footer className="site-footer"><span>✦ &nbsp; THE ARCANA</span><span>MADE FOR MOMENTS OF REFLECTION</span><span>TRUST YOUR OWN INNER KNOWING &nbsp; ✦</span></footer>
+    </div>
+  )
+}
+
+export default App
