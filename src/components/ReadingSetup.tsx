@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Dispatch } from 'react'
 import { deck } from '../tarot/deck'
 import type { ReadingAction, ReadingState } from '../tarot/reading'
-import { spreads } from '../tarot/spreads'
+import { spreadGroups, spreads } from '../tarot/spreads'
 import type { SpreadId } from '../tarot/spreads'
 import './ReadingSetup.scss'
 
@@ -21,15 +21,22 @@ export function ReadingSetup({ state, dispatch, onStart }: Props) {
       <p className="eyebrow">SET YOUR INTENTION</p>
       <h1>Choose your <em>spread.</em></h1>
       <p className="lead">Take a breath, think about your question, and choose whichever reading feels right for you.</p>
-      <fieldset className="spread-options">
+      <fieldset className="spread-catalog">
         <legend className="field-label">SELECT YOUR READING</legend>
-        {(Object.keys(spreads) as SpreadId[]).map((id, index) => (
-          <label className={`spread-option ${state.spreadId === id ? 'selected' : ''}`} key={id}>
-            <input type="radio" name="spread" checked={state.spreadId === id} onChange={() => dispatch({ type: 'spread', id })} />
-            <span className="option-symbol" aria-hidden="true">{['☾', '✧', '☼', '✥'][index]}</span>
-            <span><strong>{spreads[id].name}</strong><small>{spreads[id].description}</small></span>
-            <span className="option-check" aria-hidden="true">✦</span>
-          </label>
+        {spreadGroups.map((group, index) => (
+          <fieldset className="spread-group" key={group}>
+            <legend>{group}</legend>
+            <div className="spread-options">
+              {(Object.keys(spreads) as SpreadId[]).filter((id) => spreads[id].group === group).map((id) => (
+                <label className={`spread-option ${state.spreadId === id ? 'selected' : ''}`} key={id}>
+                  <input type="radio" name="spread" checked={state.spreadId === id} onChange={() => dispatch({ type: 'spread', id })} />
+                  <span className="option-symbol" aria-hidden="true">{['☾', '✧', '☼', '✥'][index]}</span>
+                  <span><strong>{spreads[id].name}</strong><small>{spreads[id].description}</small></span>
+                  <span className="option-check" aria-hidden="true">✦</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
         ))}
       </fieldset>
       <label className="reversal-option"><input type="checkbox" checked={state.reversals} onChange={(event) => dispatch({ type: 'reversals', enabled: event.target.checked })} /><span><strong>Include reversed cards</strong><small>Want to explore the meanings of cards drawn upside down? You can include those too.</small></span></label>
@@ -41,7 +48,7 @@ export function ReadingSetup({ state, dispatch, onStart }: Props) {
         </div>
       )}
       <button className="primary-button" disabled={celtic && !significator} onClick={() => onStart(significator || undefined, facing)}>Begin drawing <span aria-hidden="true">↗</span></button>
-      <p className="fine-print">The three-card readings are adaptations. The Celtic Cross follows the layout in the booklet.</p>
+      <p className="fine-print">The booklet Celtic Cross follows the Rider–Waite–Smith layout. Other spreads are adaptations.</p>
     </section>
   )
 }

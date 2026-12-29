@@ -4,6 +4,7 @@
 .significator-summary strong { font: 20px Georgia, serif; color: #ecddc8; letter-spacing: 0; }
 .significator-summary span { text-transform: uppercase; }
 .results-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; margin: 40px 0; text-align: left; }
+.results-grid.single-grid { grid-template-columns: minmax(0, 1fr); max-width: 300px; margin: 40px auto; }
 .results-grid.celtic-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 25px; }
 .result-card { min-width: 0; }
 .result-label { display: flex; gap: 10px; align-items: baseline; margin-bottom: 13px; }
@@ -23,7 +24,7 @@
 .cross-significator { transform: translate(-13px, -8px); }
 .cross-influence { transform: translate(4px, 4px); z-index: 1; }
 .cross-obstacle { transform: rotate(90deg) translateY(-5px); z-index: 2; }
-.cross-obstacle span { transform: rotate(-90deg); font-size: 0; }
+.cross-layout .cross-obstacle span { transform: rotate(-90deg); font-size: 0; }
 .cross-ideal { grid-area: 1 / 2; }
 .cross-foundation { grid-area: 3 / 2; }
 .facing-right .cross-behind, .facing-left .cross-before { grid-area: 2 / 1; }
@@ -32,6 +33,41 @@
 .cross-environment { grid-area: 3 / 4; }
 .cross-hopes-fears { grid-area: 2 / 4; }
 .cross-outcome { grid-area: 1 / 4; }
+.spread-layout { width: min(720px, 100%); margin: 35px auto 50px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: clamp(90px, 25vw, 112px); gap: 4px; align-items: center; justify-items: center; }
+.layout-pentagram { position: relative; }
+.pentagram-lines { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #a98d61; stroke-width: 1px; pointer-events: none; }
+.pentagram-lines path { vector-effect: non-scaling-stroke; }
+.layout-pentagram .spread-layout-card { position: relative; }
+.spread-layout-card { width: min(70px, 100%); aspect-ratio: 86 / 125; background: #120e11; border: 1px solid #a98d61; color: #d0ae7c; padding: 3px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 4px 12px #080708aa; }
+.spread-layout-card svg { width: 100%; min-height: 0; flex: 1; }
+.spread-layout-card.reversed svg { transform: rotate(180deg); }
+.spread-layout-card span { font: 9px Georgia, serif; }
+.layout-pentagram .layout-card-1 { grid-area: 3 / 3; }
+.layout-pentagram .layout-card-2 { grid-area: 4 / 2; }
+.layout-pentagram .layout-card-3 { grid-area: 2 / 1; }
+.layout-pentagram .layout-card-4 { grid-area: 4 / 4; }
+.layout-pentagram .layout-card-5 { grid-area: 2 / 5; }
+.layout-pentagram .layout-card-6 { grid-area: 1 / 3; }
+.layout-horseshoe { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.layout-horseshoe .layout-card-1 { grid-area: 1 / 1; }
+.layout-horseshoe .layout-card-2 { grid-area: 2 / 2; }
+.layout-horseshoe .layout-card-3 { grid-area: 3 / 3; }
+.layout-horseshoe .layout-card-4 { grid-area: 3 / 4; }
+.layout-horseshoe .layout-card-5 { grid-area: 3 / 5; }
+.layout-horseshoe .layout-card-6 { grid-area: 2 / 6; }
+.layout-horseshoe .layout-card-7 { grid-area: 1 / 7; }
+.layout-year-wheel .layout-card-1 { grid-area: 1 / 3; }
+.layout-year-wheel .layout-card-2 { grid-area: 1 / 4; }
+.layout-year-wheel .layout-card-3 { grid-area: 2 / 5; }
+.layout-year-wheel .layout-card-4 { grid-area: 3 / 5; }
+.layout-year-wheel .layout-card-5 { grid-area: 4 / 5; }
+.layout-year-wheel .layout-card-6 { grid-area: 5 / 4; }
+.layout-year-wheel .layout-card-7 { grid-area: 5 / 3; }
+.layout-year-wheel .layout-card-8 { grid-area: 5 / 2; }
+.layout-year-wheel .layout-card-9 { grid-area: 4 / 1; }
+.layout-year-wheel .layout-card-10 { grid-area: 3 / 1; }
+.layout-year-wheel .layout-card-11 { grid-area: 2 / 1; }
+.layout-year-wheel .layout-card-12 { grid-area: 1 / 2; }
 
 @media (max-width: 760px) {
   .results-grid, .results-grid.celtic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 18px; }

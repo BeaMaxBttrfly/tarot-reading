@@ -53,6 +53,102 @@ describe('learning tarot', () => {
 })
 
 describe('a reading', () => {
+  it('offers the article spreads in groups with both Celtic Cross versions', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: /begin your reading/i }))
+    const quick = screen.getByRole('group', { name: /quick guidance/i })
+    expect(within(quick).getByRole('radio', { name: /^one card/i })).toBeTruthy()
+    expect(within(quick).getByRole('radio', { name: /yes or no/i })).toBeTruthy()
+    const deeper = screen.getByRole('group', { name: /deeper readings/i })
+    expect(within(deeper).getByRole('radio', { name: /celtic cross \(booklet\)/i })).toBeTruthy()
+    expect(within(deeper).getByRole('radio', { name: /celtic cross \(article\)/i })).toBeTruthy()
+    expect(screen.getAllByRole('radio')).toHaveLength(13)
+  })
+
+  it('draws the article Celtic Cross without requiring a significator or ritual', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: /begin your reading/i }))
+    await user.click(screen.getByRole('radio', { name: /celtic cross \(booklet\)/i }))
+    await user.selectOptions(screen.getByLabelText(/which way does it face/i), 'left')
+    await user.click(screen.getByRole('radio', { name: /celtic cross \(article\)/i }))
+    expect(screen.queryByLabelText(/choose a significator/i)).toBeNull()
+    await user.click(screen.getByRole('button', { name: /begin drawing/i }))
+    for (let i = 0; i < 10; i++) await user.click(screen.getByRole('button', { name: 'Choose card 1' }))
+    await user.click(screen.getByRole('button', { name: /reveal/i }))
+    const layout = screen.getByRole('group', { name: /celtic cross layout/i })
+    expect(layout.classList.contains('facing-right')).toBe(true)
+    expect(within(layout).getByLabelText(/the foundation/i)).toBeTruthy()
+    expect(within(layout).queryByLabelText(/significator:/i)).toBeNull()
+    expect(screen.getByRole('heading', { name: 'The foundation' })).toBeTruthy()
+  })
+
+  it.each([
+    ['pentagram', 'Pentagram layout', 6],
+    ['horseshoe', 'Horseshoe layout', 7],
+    ['year-wheel', 'Wheel of the year layout', 12],
+  ] as const)('shows all drawn cards in the %s layout', (spreadId, layoutName, count) => {
+    const state = {
+      ...initialReadingState(),
+      stage: 'results' as const,
+      spreadId,
+      drawn: spreads[spreadId].positions.map((position, index) => ({
+        card: deck[index], position, orientation: 'upright' as const,
+      })),
+    }
+    render(<ReadingResults state={state} onReset={() => {}} />)
+    expect(within(screen.getByRole('group', { name: layoutName })).getAllByRole('img')).toHaveLength(count)
+  })
+
+  it('connects the five pentagram points with a decorative star', () => {
+    const state = {
+      ...initialReadingState(),
+      stage: 'results' as const,
+      spreadId: 'pentagram' as const,
+      drawn: spreads.pentagram.positions.map((position, index) => ({
+        card: deck[index], position, orientation: 'upright' as const,
+      })),
+    }
+    render(<ReadingResults state={state} onReset={() => {}} />)
+    const star = screen.getByRole('group', { name: 'Pentagram layout' }).querySelector('svg.pentagram-lines')
+    expect(star?.getAttribute('aria-hidden')).toBe('true')
+    expect(star?.querySelector('path')).toBeTruthy()
+  })
+
+  it.each([
+    ['The Sun', 'upright', 'Leans yes'],
+    ['The Tower', 'upright', 'Leans no'],
+    ['The Sun', 'reversed', 'Not clear just yet'],
+  ] as const)('shows a qualified yes/no lean for %s (%s)', (name, orientation, lean) => {
+    const card = deck.find((item) => item.name === name)!
+    const state = {
+      ...initialReadingState(),
+      stage: 'results' as const,
+      spreadId: 'yes-no' as const,
+      drawn: [{ card, position: spreads['yes-no'].positions[0], orientation }],
+    }
+    render(<ReadingResults state={state} onReset={() => {}} />)
+    expect(screen.getByText(lean)).toBeTruthy()
+    expect(screen.getByText(card[orientation])).toBeTruthy()
+  })
+
+  it('gives every card a yes/no lean in both orientations', () => {
+    for (const card of deck) {
+      for (const orientation of ['upright', 'reversed'] as const) {
+        const state = {
+          ...initialReadingState(),
+          stage: 'results' as const,
+          spreadId: 'yes-no' as const,
+          drawn: [{ card, position: spreads['yes-no'].positions[0], orientation }],
+        }
+        render(<ReadingResults state={state} onReset={() => {}} />)
+        expect(screen.getByText(/^(Leans yes|Leans no|Not clear just yet)$/)).toBeTruthy()
+        cleanup()
+      }
+    }
+  })
+
   it.each(['upright', 'reversed'] as const)('shows a %s crossing card independently of its sideways placement', (orientation) => {
     const state = {
       ...initialReadingState(),
@@ -102,7 +198,7 @@ describe('a reading', () => {
     const user = userEvent.setup()
     render(<App />)
     await user.click(screen.getByRole('button', { name: /begin your reading/i }))
-    await user.click(screen.getByRole('radio', { name: /celtic cross/i }))
+    await user.click(screen.getByRole('radio', { name: /celtic cross \(booklet\)/i }))
     await user.selectOptions(screen.getByLabelText(/choose a significator/i), 'major-0')
     await user.click(screen.getByRole('button', { name: /begin drawing/i }))
     for (let i = 0; i < 6; i++) {

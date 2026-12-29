@@ -34,7 +34,7 @@ export function LearnTarot({ onBack }: { onBack: () => void }) {
         </article>
         <article>
           <h2>Putting a reading together</h2>
-          <p>Think about a question, choose a spread, then consider each card alongside its position and the cards around it. The three-card spreads here are adaptations; the Celtic Cross follows the Rider–Waite–Smith booklet’s layout. Treat your reading as a starting point for reflection, not a fixed prediction.</p>
+          <p>Think about a question, choose a spread, then consider each card alongside its position and the cards around it. The booklet Celtic Cross follows the Rider–Waite–Smith layout; the other spreads are adaptations. Treat your reading as a starting point for reflection, not a fixed prediction.</p>
         </article>
       </div>
 

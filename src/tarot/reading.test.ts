@@ -10,6 +10,30 @@ function celtic(): ReadingState {
 }
 
 describe('reading flow', () => {
+  it.each([
+    ['one-card', ['guidance']],
+    ['yes-no', ['answer']],
+    ['relationship', ['you', 'them', 'relationship']],
+    ['new-moon', ['new-moon', 'release', 'intention', 'support', 'harvest']],
+    ['samhain', ['veil', 'gift', 'lesson', 'message', 'new-year']],
+    ['pentagram', ['significator', 'earth', 'air', 'fire', 'water', 'spirit']],
+    ['horseshoe', ['past', 'present', 'hidden', 'you', 'others', 'action', 'outcome']],
+    ['celtic-cross-article', ['influence', 'obstacle', 'foundation', 'behind', 'ideal', 'before', 'attitude', 'environment', 'hopes-fears', 'outcome']],
+    ['year-wheel', ['month-1', 'month-2', 'month-3', 'month-4', 'month-5', 'month-6', 'month-7', 'month-8', 'month-9', 'month-10', 'month-11', 'month-12']],
+  ] as const)('draws the %s positions in order without a preselected card', (spreadId, expectedPositions) => {
+    let state = readingReducer(initialReadingState(), { type: 'spread', id: spreadId })
+    state = readingReducer(state, { type: 'start', cards: deck })
+    expect(state.stage).toBe('drawing')
+    expect(state.significator).toBeNull()
+    for (let i = 0; i < expectedPositions.length; i++) {
+      expect(state.stage).toBe('drawing')
+      state = readingReducer(state, { type: 'draw', index: 0, reversed: false })
+    }
+    expect(state.stage).toBe('ready')
+    expect(state.drawn.map(({ position }) => position.id)).toEqual(expectedPositions)
+    expect(new Set(state.drawn.map(({ card }) => card.id)).size).toBe(expectedPositions.length)
+  })
+
   it('excludes the chosen significator and requires six separate shuffle-and-cut cycles', () => {
     let state = celtic()
     expect(state.remaining).toHaveLength(77)

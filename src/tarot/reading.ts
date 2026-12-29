@@ -61,7 +61,7 @@ export function readingReducer(state: ReadingState, action: ReadingAction): Read
         ...state,
         stage: significator ? 'ritual' : 'drawing',
         significator: significator ?? null,
-        facing: action.facing ?? 'right',
+        facing: state.spreadId === 'celtic-cross' ? action.facing ?? 'right' : 'right',
         remaining: action.cards.filter((card) => card.id !== significator?.id),
       }
     }

@@ -1,6 +1,9 @@
 .setup-section { max-width: 900px; }
-.spread-options { border: 0; padding: 0; margin: 44px auto 24px; text-align: left; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-.spread-options legend { padding: 0 0 15px; }
+.spread-catalog { border: 0; padding: 0; margin: 44px auto 24px; text-align: left; }
+.spread-catalog > legend { padding: 0 0 15px; }
+.spread-group { border: 0; padding: 0; margin: 0 0 28px; min-width: 0; }
+.spread-group > legend { color: #e7dac7; font: 20px Georgia, serif; padding: 0 0 12px; }
+.spread-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 .spread-option { display: flex; align-items: center; gap: 16px; padding: 22px; min-height: 110px; background: #171216ad; border: 1px solid #53423d; cursor: pointer; }
 .spread-option:hover, .spread-option.selected { background: #2b1d21; border-color: #b49569; }
 .spread-option input { accent-color: #d0ad78; }
