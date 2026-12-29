@@ -1,12 +1,13 @@
 import { CardArtwork } from '../tarot/artwork'
 import type { ReadingState } from '../tarot/reading'
 import { spreads } from '../tarot/spreads'
+import './ReadingResults.scss'
 
 export function ReadingResults({ state, onReset }: { state: ReadingState; onReset: () => void }) {
   const celtic = state.spreadId === 'celtic-cross'
   return (
     <section className="flow-section results-section" aria-label="Your reading">
-      <p className="eyebrow">04 &nbsp; / &nbsp; YOUR READING</p>
+      <p className="eyebrow">YOUR READING</p>
       <h1>Your reading, <em>revealed.</em></h1>
       <p className="lead">Here’s a little starting point for your reflections. Take your time and explore what these cards mean to you.</p>
       <p className="result-spread">✦ &nbsp; {spreads[state.spreadId].name.toUpperCase()} &nbsp; ✦</p>

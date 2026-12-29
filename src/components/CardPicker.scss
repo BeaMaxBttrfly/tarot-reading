@@ -1,0 +1,9 @@
+.draw-progress { margin: 42px 0 18px; }
+.drawn-slots { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 0 auto 34px; }
+.drawn-slot { width: 49px; height: 76px; border: 1px dashed #846d54; color: #978268; display: grid; place-items: center; font-family: Georgia, serif; }
+.drawn-slot.filled { border-style: solid; font-size: 22px; }
+.deck-scroll { display: flex; overflow-x: auto; gap: 10px; padding: 15px 7px 25px; margin: 12px 0 0; scrollbar-color: #a48964 #22181d; }
+.deck-card { min-width: 94px; height: 147px; padding: 8px; transition: transform .2s; }
+.deck-card:hover { transform: translateY(-8px); }
+.deck-card span { height: 100%; border: 1px solid #6d5940; display: flex; flex-direction: column; justify-content: space-around; align-items: center; font-size: 11px; }
+.deck-card b { font: 38px Georgia, serif; }

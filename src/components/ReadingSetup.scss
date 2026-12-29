@@ -1,0 +1,25 @@
+.setup-section { max-width: 900px; }
+.spread-options { border: 0; padding: 0; margin: 44px auto 24px; text-align: left; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.spread-options legend { padding: 0 0 15px; }
+.spread-option { display: flex; align-items: center; gap: 16px; padding: 22px; min-height: 110px; background: #171216ad; border: 1px solid #53423d; cursor: pointer; }
+.spread-option:hover, .spread-option.selected { background: #2b1d21; border-color: #b49569; }
+.spread-option input { accent-color: #d0ad78; }
+.option-symbol { font-size: 29px; color: #cba979; width: 32px; text-align: center; }
+.spread-option strong, .reversal-option strong { display: block; font: 19px Georgia, serif; color: #eee0cc; }
+.spread-option small, .reversal-option small { display: block; color: #b6a99b; line-height: 1.5; margin-top: 7px; font-size: 12px; }
+.option-check { margin-left: auto; color: #b99869; }
+.reversal-option { display: flex; align-items: center; gap: 14px; text-align: left; padding: 22px; border-block: 1px solid #59443d; margin: 26px 0; cursor: pointer; }
+.reversal-option input { width: 18px; height: 18px; accent-color: #bc9c6e; }
+.reversal-option strong { font-size: 17px; }
+.significator-fields { display: grid; grid-template-columns: 2fr 1fr; gap: 18px; text-align: left; margin: 28px 0; color: #c8b7a8; font-size: 13px; }
+.significator-fields p { grid-column: 1 / -1; line-height: 1.6; margin-bottom: 0; }
+.significator-fields label { display: grid; gap: 8px; }
+.significator-fields select { width: 100%; color: #f2e4d1; background: #1d171a; border: 1px solid #765f4f; padding: 12px; }
+
+@media (max-width: 760px) {
+  .spread-options { grid-template-columns: 1fr; }
+  .spread-option { min-height: 90px; }
+}
+@media (max-width: 420px) {
+  .significator-fields { grid-template-columns: 1fr; }
+}

@@ -1,6 +1,7 @@
 import type { Dispatch } from 'react'
 import type { ReadingAction, ReadingState } from '../tarot/reading'
 import { shuffle } from '../tarot/shuffle'
+import './ReadingRitual.scss'
 
 export function ReadingRitual({ state, dispatch, onAutomatic }: { state: ReadingState; dispatch: Dispatch<ReadingAction>; onAutomatic: () => void }) {
   const role = state.ritualStep < 6 ? 'reader' : 'querent'
@@ -8,7 +9,7 @@ export function ReadingRitual({ state, dispatch, onAutomatic }: { state: Reading
   const isShuffle = state.ritualStep % 2 === 0
   return (
     <section className="flow-section ritual-section">
-      <p className="eyebrow">02 &nbsp; / &nbsp; THE RITUAL</p>
+      <p className="eyebrow">THE RITUAL</p>
       <h1>Make space for <em>the question.</em></h1>
       <p className="lead">The booklet asks both the reader and the person asking the question (the querent) to shuffle and cut three times each. You can take both roles, or let us do it for you.</p>
       <div className="ritual-card" aria-hidden="true"><span>✦</span><strong>☾</strong><span>✦</span></div>

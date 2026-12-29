@@ -4,6 +4,7 @@ import { deck } from '../tarot/deck'
 import type { ReadingAction, ReadingState } from '../tarot/reading'
 import { spreads } from '../tarot/spreads'
 import type { SpreadId } from '../tarot/spreads'
+import './ReadingSetup.scss'
 
 type Props = {
   state: ReadingState
@@ -17,7 +18,7 @@ export function ReadingSetup({ state, dispatch, onStart }: Props) {
   const celtic = state.spreadId === 'celtic-cross'
   return (
     <section className="flow-section setup-section">
-      <p className="eyebrow">01 &nbsp; / &nbsp; SET YOUR INTENTION</p>
+      <p className="eyebrow">SET YOUR INTENTION</p>
       <h1>Choose your <em>spread.</em></h1>
       <p className="lead">Take a breath, think about your question, and choose whichever reading feels right for you.</p>
       <fieldset className="spread-options">

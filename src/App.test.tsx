@@ -10,6 +10,48 @@ import { spreads } from './tarot/spreads'
 
 afterEach(cleanup)
 
+describe('learning tarot', () => {
+  it('opens the guide from the welcome screen and returns without starting a reading', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: /learn tarot/i }))
+    expect(screen.getByRole('heading', { name: /learn tarot/i })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: /major and minor arcana/i })).toBeTruthy()
+    expect(within(screen.getByRole('list', { name: /card library/i })).getAllByRole('listitem')).toHaveLength(78)
+    await user.click(screen.getAllByRole('button', { name: /back to welcome/i })[0])
+    expect(screen.getByRole('button', { name: /begin your reading/i })).toBeTruthy()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: /learn tarot/i }))
+  })
+
+  it('combines search and suit filters and explains when no cards match', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: /learn tarot/i }))
+    await user.selectOptions(screen.getByLabelText(/filter cards/i), 'Swords')
+    await user.type(screen.getByRole('searchbox', { name: /search cards/i }), 'queen')
+    const library = screen.getByRole('list', { name: /card library/i })
+    expect(within(library).getAllByRole('listitem')).toHaveLength(1)
+    expect(within(library).getByText('Queen of Swords')).toBeTruthy()
+    await user.selectOptions(screen.getByLabelText(/filter cards/i), 'Cups')
+    expect(within(library).getByText('Queen of Cups')).toBeTruthy()
+    await user.type(screen.getByRole('searchbox', { name: /search cards/i }), ' xyz')
+    expect(screen.getByText(/no cards found/i)).toBeTruthy()
+  })
+
+  it('reveals both meanings and artwork for a chosen card', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: /learn tarot/i }))
+    await user.type(screen.getByRole('searchbox', { name: /search cards/i }), 'the star')
+    await user.click(screen.getByText('The Star'))
+    const card = screen.getByText('The Star').closest('details')!
+    expect(card.open).toBe(true)
+    expect(within(card).getByRole('img', { name: /the star symbolic illustration/i })).toBeTruthy()
+    expect(within(card).getByText(deck[17].upright)).toBeTruthy()
+    expect(within(card).getByText(deck[17].reversed)).toBeTruthy()
+  })
+})
+
 describe('a reading', () => {
   it.each(['upright', 'reversed'] as const)('shows a %s crossing card independently of its sideways placement', (orientation) => {
     const state = {

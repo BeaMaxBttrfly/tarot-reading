@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { Dispatch } from 'react'
 import type { ReadingAction, ReadingState } from '../tarot/reading'
 import { spreads } from '../tarot/spreads'
+import './CardPicker.scss'
 
 export function CardPicker({ state, dispatch }: { state: ReadingState; dispatch: Dispatch<ReadingAction> }) {
   const total = spreads[state.spreadId].positions.length
@@ -14,7 +15,7 @@ export function CardPicker({ state, dispatch }: { state: ReadingState; dispatch:
 
   return (
     <section className="flow-section draw-section">
-      <p className="eyebrow">03 &nbsp; / &nbsp; DRAW YOUR CARDS</p>
+      <p className="eyebrow">DRAW YOUR CARDS</p>
       <h1>Trust what <em>draws you in.</em></h1>
       <p className="lead">Now it’s time to choose your cards! Take as long as you need and pick the ones you feel drawn to.</p>
       <p className="draw-progress" aria-live="polite">{ready ? 'Your cards are ready' : `Choose card ${state.drawn.length + 1} of ${total}`}</p>

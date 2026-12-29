@@ -1,0 +1,28 @@
+.learn-section { max-width: 1000px; }
+.learn-back { margin: 0 0 30px; }
+.learn-guide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 45px 0 70px; text-align: left; }
+.learn-guide article { padding: 24px; background: #171216ad; border: 1px solid #53423d; }
+.learn-guide h2, .library-heading h2 { color: #eee0cc; font: 22px Georgia, serif; margin-bottom: 12px; }
+.learn-guide p, .library-heading > p:last-child, .library-empty { color: #c6b7a9; font-size: 14px; line-height: 1.7; margin-bottom: 0; }
+.library-heading h2 { font-size: clamp(32px, 4vw, 48px); }
+.library-heading h2 em { color: #d8b795; font-weight: normal; }
+.library-filters { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin: 30px 0 15px; text-align: left; }
+.library-filters label { display: grid; gap: 8px; color: #c6b7a9; font-size: 13px; }
+.library-filters input, .library-filters select { width: 100%; color: #f2e4d1; background: #1d171a; border: 1px solid #765f4f; padding: 12px; }
+.library-count { color: #c0a57b; font-size: 12px; text-align: left; }
+.library-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 12px; padding: 0; margin: 20px 0 40px; list-style: none; text-align: left; }
+.library-card { background: #171216ad; border: 1px solid #53423d; }
+.library-card[open], .library-card:hover { border-color: #b49569; }
+.library-card summary { padding: 17px; color: #eee0cc; font: 17px Georgia, serif; cursor: pointer; }
+.library-card-content { padding: 0 17px 18px; }
+.library-card-content .card-face { max-width: 135px; }
+.library-meanings h3 { margin: 18px 0 5px; color: #c6a878; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+.library-meanings p { color: #c5b7a8; font-size: 13px; line-height: 1.65; margin: 0; }
+.library-empty { text-align: left; }
+
+@media (max-width: 760px) {
+  .library-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+  .learn-guide, .library-filters, .library-grid { grid-template-columns: 1fr; }
+}

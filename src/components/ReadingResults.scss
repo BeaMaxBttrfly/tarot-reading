@@ -1,0 +1,42 @@
+.results-section { max-width: 1180px; }
+.result-spread { margin: 40px 0 25px; }
+.significator-summary { color: #b6a28c; font-size: 10px; letter-spacing: .15em; display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.significator-summary strong { font: 20px Georgia, serif; color: #ecddc8; letter-spacing: 0; }
+.significator-summary span { text-transform: uppercase; }
+.results-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; margin: 40px 0; text-align: left; }
+.results-grid.celtic-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 25px; }
+.result-card { min-width: 0; }
+.result-label { display: flex; gap: 10px; align-items: baseline; margin-bottom: 13px; }
+.result-label span { color: #b5976b; font-size: 10px; }
+.result-label h2 { font: 16px Georgia, serif; color: #e7dac7; margin: 0; }
+.card-face.reversed svg, .cross-card.reversed svg { transform: rotate(180deg); }
+.card-title { display: block; padding: 4px 0; font: 10px Georgia, serif; letter-spacing: .09em; text-transform: uppercase; }
+.result-copy { max-width: 255px; margin: 18px auto 0; }
+.result-copy h3 { font: 21px Georgia, serif; color: #eee1cd; margin-bottom: 7px; }
+.orientation { color: #c6a878; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+.result-copy p { color: #c5b7a8; line-height: 1.65; font-size: 13px; margin: 13px 0 0; }
+.cross-layout { width: min(640px, 100%); margin: 35px auto 50px; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 135px); gap: 8px; align-items: center; justify-items: center; }
+.cross-card { width: 86px; height: 125px; background: #120e11; border: 1px solid #a98d61; color: #d0ae7c; padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 4px 12px #080708aa; }
+.cross-card svg { width: 63px; height: 88px; }
+.cross-card span { font: 8px Georgia, serif; text-align: center; }
+.cross-significator, .cross-influence, .cross-obstacle { grid-area: 2 / 2; }
+.cross-significator { transform: translate(-13px, -8px); }
+.cross-influence { transform: translate(4px, 4px); z-index: 1; }
+.cross-obstacle { transform: rotate(90deg) translateY(-5px); z-index: 2; }
+.cross-obstacle span { transform: rotate(-90deg); font-size: 0; }
+.cross-ideal { grid-area: 1 / 2; }
+.cross-foundation { grid-area: 3 / 2; }
+.facing-right .cross-behind, .facing-left .cross-before { grid-area: 2 / 1; }
+.facing-right .cross-before, .facing-left .cross-behind { grid-area: 2 / 3; }
+.cross-attitude { grid-area: 4 / 4; }
+.cross-environment { grid-area: 3 / 4; }
+.cross-hopes-fears { grid-area: 2 / 4; }
+.cross-outcome { grid-area: 1 / 4; }
+
+@media (max-width: 760px) {
+  .results-grid, .results-grid.celtic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 18px; }
+  .cross-layout { grid-template-rows: repeat(4, 108px); gap: 2px; }
+  .cross-card { width: 68px; height: 100px; }
+  .cross-card svg { width: 49px; height: 70px; }
+  .cross-card span { font-size: 7px; }
+}
