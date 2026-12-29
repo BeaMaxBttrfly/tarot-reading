@@ -11,6 +11,8 @@ npm run dev
 
 Run `npm test`, `npm run lint`, and `npm run build` to verify changes.
 
+Styles are written in SCSS and compiled by Vite using Sass.
+
 ## Readings
 
 Choose a three-card theme or the Celtic Cross, optionally enable reversed cards, and select face-down cards. The Celtic Cross includes a chosen significator and an optional guided shuffle-and-cut ritual.

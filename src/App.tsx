@@ -6,7 +6,7 @@ import { ReadingResults } from './components/ReadingResults'
 import { deck } from './tarot/deck'
 import { initialReadingState, readingReducer } from './tarot/reading'
 import { cut, shuffle } from './tarot/shuffle'
-import './App.css'
+import './App.scss'
 
 function App() {
   const [started, setStarted] = useState(false)
