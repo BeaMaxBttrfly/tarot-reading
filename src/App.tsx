@@ -48,7 +48,7 @@ function App() {
             <div className="welcome-stars" aria-hidden="true">✧ &nbsp; ☾ &nbsp; ✧</div>
             <p className="eyebrow">A LITTLE SPACE FOR SELF-DISCOVERY</p>
             <h1>Look within.<br /><em>Find your meaning.</em></h1>
-            <p className="lead">A quiet moment, a question in your heart, and a little guidance from the cards.</p>
+            <p className="lead">Take a little time for yourself, think about what’s on your mind, and let’s see what the cards have to say.</p>
             <button className="primary-button" onClick={() => setStarted(true)}>Begin your reading <span aria-hidden="true">↗</span></button>
             <div className="hero-cards" aria-hidden="true">
               <div className="hero-card card-left"><div>✦<span>☾</span>THE MOON</div></div>

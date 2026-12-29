@@ -16,7 +16,7 @@ export function CardPicker({ state, dispatch }: { state: ReadingState; dispatch:
     <section className="flow-section draw-section">
       <p className="eyebrow">03 &nbsp; / &nbsp; DRAW YOUR CARDS</p>
       <h1>Trust what <em>draws you in.</em></h1>
-      <p className="lead">Let your intuition guide you. Choose each card when you feel ready.</p>
+      <p className="lead">Now it’s time to choose your cards! Take as long as you need and pick the ones you feel drawn to.</p>
       <p className="draw-progress" aria-live="polite">{ready ? 'Your cards are ready' : `Choose card ${state.drawn.length + 1} of ${total}`}</p>
       <div className="drawn-slots" aria-hidden="true">
         {Array.from({ length: total }, (_, index) => <div className={`drawn-slot ${index < state.drawn.length ? 'filled' : ''}`} key={index}>{index < state.drawn.length ? '✦' : index + 1}</div>)}

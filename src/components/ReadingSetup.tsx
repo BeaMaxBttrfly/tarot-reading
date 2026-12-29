@@ -19,7 +19,7 @@ export function ReadingSetup({ state, dispatch, onStart }: Props) {
     <section className="flow-section setup-section">
       <p className="eyebrow">01 &nbsp; / &nbsp; SET YOUR INTENTION</p>
       <h1>Choose your <em>spread.</em></h1>
-      <p className="lead">Take a breath. Bring a question to mind, and choose the reading that speaks to you.</p>
+      <p className="lead">Take a breath, think about your question, and choose whichever reading feels right for you.</p>
       <fieldset className="spread-options">
         <legend className="field-label">SELECT YOUR READING</legend>
         {(Object.keys(spreads) as SpreadId[]).map((id, index) => (
@@ -31,16 +31,16 @@ export function ReadingSetup({ state, dispatch, onStart }: Props) {
           </label>
         ))}
       </fieldset>
-      <label className="reversal-option"><input type="checkbox" checked={state.reversals} onChange={(event) => dispatch({ type: 'reversals', enabled: event.target.checked })} /><span><strong>Include reversed cards</strong><small>Explore the meanings of cards drawn upside down.</small></span></label>
+      <label className="reversal-option"><input type="checkbox" checked={state.reversals} onChange={(event) => dispatch({ type: 'reversals', enabled: event.target.checked })} /><span><strong>Include reversed cards</strong><small>Want to explore the meanings of cards drawn upside down? You can include those too.</small></span></label>
       {celtic && (
         <div className="significator-fields">
-          <p>Choose a card to represent you or your question. It stays at the heart of your spread.</p>
+          <p>First, choose a card to represent you or your question. This will stay at the heart of your spread.</p>
           <label>Choose a significator<select value={significator} onChange={(event) => setSignificator(event.target.value)}><option value="">Select a card</option>{deck.map((card) => <option key={card.id} value={card.id}>{card.name}</option>)}</select></label>
           <label>Which way does it face?<select value={facing} onChange={(event) => setFacing(event.target.value === 'left' ? 'left' : 'right')}><option value="right">Right</option><option value="left">Left</option></select></label>
         </div>
       )}
       <button className="primary-button" disabled={celtic && !significator} onClick={() => onStart(significator || undefined, facing)}>Begin drawing <span aria-hidden="true">↗</span></button>
-      <p className="fine-print">Three-card themes are adaptations. The Celtic Cross follows the booklet's layout.</p>
+      <p className="fine-print">The three-card readings are adaptations. The Celtic Cross follows the layout in the booklet.</p>
     </section>
   )
 }

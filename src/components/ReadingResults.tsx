@@ -8,7 +8,7 @@ export function ReadingResults({ state, onReset }: { state: ReadingState; onRese
     <section className="flow-section results-section" aria-label="Your reading">
       <p className="eyebrow">04 &nbsp; / &nbsp; YOUR READING</p>
       <h1>Your reading, <em>revealed.</em></h1>
-      <p className="lead">Let these reflections be a starting point. The meaning you find is yours to explore.</p>
+      <p className="lead">Here’s a little starting point for your reflections. Take your time and explore what these cards mean to you.</p>
       <p className="result-spread">✦ &nbsp; {spreads[state.spreadId].name.toUpperCase()} &nbsp; ✦</p>
       {state.significator && <div className="significator-summary">YOUR SIGNIFICATOR <strong>{state.significator.name}</strong><span>Facing {state.facing}</span></div>}
       {celtic && state.significator && (
@@ -33,7 +33,7 @@ export function ReadingResults({ state, onReset }: { state: ReadingState; onRese
         ))}
       </div>
       <button className="secondary-button" onClick={onReset}>Start a new reading &nbsp; ↗</button>
-      <p className="fine-print">FOR REFLECTION, NOT CERTAINTY &nbsp; ✦</p>
+      <p className="fine-print">A LITTLE GUIDANCE, NOT A CERTAINTY &nbsp; ✦</p>
     </section>
   )
 }

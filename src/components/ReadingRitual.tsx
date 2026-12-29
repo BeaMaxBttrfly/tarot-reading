@@ -10,7 +10,7 @@ export function ReadingRitual({ state, dispatch, onAutomatic }: { state: Reading
     <section className="flow-section ritual-section">
       <p className="eyebrow">02 &nbsp; / &nbsp; THE RITUAL</p>
       <h1>Make space for <em>the question.</em></h1>
-      <p className="lead">The booklet invites both reader and querent to shuffle and cut three times. You can take both roles.</p>
+      <p className="lead">The booklet asks both the reader and the person asking the question (the querent) to shuffle and cut three times each. You can take both roles, or let us do it for you.</p>
       <div className="ritual-card" aria-hidden="true"><span>✦</span><strong>☾</strong><span>✦</span></div>
       <p className="ritual-progress" aria-live="polite">{role.toUpperCase()} &nbsp; · &nbsp; ROUND {cycle} OF 3</p>
       <p>{isShuffle ? 'Shuffle the remaining cards.' : 'Cut the remaining deck.'}</p>
