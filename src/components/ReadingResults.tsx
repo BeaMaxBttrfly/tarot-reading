@@ -4,7 +4,7 @@ import { spreads } from '../tarot/spreads'
 import { yesNoLean } from '../tarot/yesNo'
 import './ReadingResults.scss'
 
-export function ReadingResults({ state, onReset }: { state: ReadingState; onReset: () => void }) {
+export function ReadingResults({ state, onReset, onBack }: { state: ReadingState; onReset: () => void; onBack: () => void }) {
   const celtic = state.spreadId === 'celtic-cross' || state.spreadId === 'celtic-cross-article'
   const shapedLayout = state.spreadId === 'pentagram' ? 'Pentagram layout'
     : state.spreadId === 'horseshoe' ? 'Horseshoe layout'
@@ -53,6 +53,7 @@ export function ReadingResults({ state, onReset }: { state: ReadingState; onRese
         ))}
       </div>
       <button className="secondary-button" onClick={onReset}>Start a new reading &nbsp; ↗</button>
+      <button className="text-button" onClick={onBack}>← Back to your cards</button>
       <p className="fine-print">A LITTLE GUIDANCE, NOT A CERTAINTY &nbsp; ✦</p>
     </section>
   )

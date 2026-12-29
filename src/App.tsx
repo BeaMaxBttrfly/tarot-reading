@@ -12,15 +12,25 @@ import { cut, shuffle } from './tarot/shuffle'
 function App() {
   const [page, setPage] = useState<'welcome' | 'reading' | 'learn'>('welcome')
   const [state, dispatch] = useReducer(readingReducer, undefined, initialReadingState)
+  const [significator, setSignificator] = useState('')
+  const [facing, setFacing] = useState<'left' | 'right'>('right')
   const mainRef = useRef<HTMLElement>(null)
+  const beginButtonRef = useRef<HTMLButtonElement>(null)
   const learnButtonRef = useRef<HTMLButtonElement>(null)
   const previousPage = useRef(page)
 
   useEffect(() => {
     if (page !== 'welcome') mainRef.current?.focus()
     else if (previousPage.current === 'learn') learnButtonRef.current?.focus()
+    else if (previousPage.current === 'reading') beginButtonRef.current?.focus()
     previousPage.current = page
   }, [page, state.stage])
+
+  function resetReading() {
+    dispatch({ type: 'reset' })
+    setSignificator('')
+    setFacing('right')
+  }
 
   function automaticRitual() {
     let remaining = [...state.remaining]
@@ -41,7 +51,7 @@ function App() {
   return (
     <div className="app-shell">
       <header className="site-header">
-        <a className="brand" href="#" onClick={(event) => { event.preventDefault(); dispatch({ type: 'reset' }); setPage('welcome') }}>
+        <a className="brand" href="#" onClick={(event) => { event.preventDefault(); resetReading(); setPage('welcome') }}>
           <span className="brand-mark">✦</span><span>THE <strong>ARCANA</strong><small>A MOMENT FOR YOU</small></span>
         </a>
         <span className="header-note">AN INTUITIVE TAROT EXPERIENCE</span>
@@ -55,7 +65,7 @@ function App() {
             <h1>Look within.<br /><em>Find your meaning.</em></h1>
             <p className="lead">Take a little time for yourself, think about what’s on your mind, and let’s see what the cards have to say.</p>
             <div className="welcome-actions">
-              <button className="primary-button" onClick={() => setPage('reading')}>Begin your reading <span aria-hidden="true">↗</span></button>
+              <button ref={beginButtonRef} className="primary-button" onClick={() => setPage('reading')}>Begin your reading <span aria-hidden="true">↗</span></button>
               <button ref={learnButtonRef} className="secondary-button" onClick={() => setPage('learn')}>Learn tarot</button>
             </div>
             <div className="hero-cards" aria-hidden="true">
@@ -67,7 +77,7 @@ function App() {
           </section>
         ) : page === 'learn' ? <LearnTarot onBack={() => setPage('welcome')} /> : (
           <>
-            {state.stage === 'setup' && <ReadingSetup state={state} dispatch={dispatch} onStart={(significatorId, facing) => dispatch({
+            {state.stage === 'setup' && <ReadingSetup state={state} dispatch={dispatch} significator={significator} facing={facing} onSignificatorChange={setSignificator} onFacingChange={setFacing} onBack={() => setPage('welcome')} onStart={(significatorId, facing) => dispatch({
               type: 'start',
               cards: state.spreadId === 'celtic-cross' ? deck : shuffle(deck, Math.random),
               significatorId,
@@ -75,7 +85,7 @@ function App() {
             })} />}
             {state.stage === 'ritual' && <ReadingRitual state={state} dispatch={dispatch} onAutomatic={automaticRitual} />}
             {(state.stage === 'drawing' || state.stage === 'ready') && <CardPicker state={state} dispatch={dispatch} />}
-            {state.stage === 'results' && <ReadingResults state={state} onReset={() => dispatch({ type: 'reset' })} />}
+            {state.stage === 'results' && <ReadingResults state={state} onReset={resetReading} onBack={() => dispatch({ type: 'back-to-ready' })} />}
           </>
         )}
       </main>

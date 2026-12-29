@@ -13,6 +13,7 @@ export type ReadingState = {
   significator: Card | null
   facing: 'left' | 'right'
   remaining: readonly Card[]
+  drawingDeck: readonly Card[]
   drawn: readonly DrawnCard[]
   ritualStep: number
 }
@@ -24,10 +25,14 @@ export type ReadingAction =
   | { type: 'automatic'; steps: readonly RitualAction[] }
   | { type: 'draw'; index: number; reversed: boolean }
   | { type: 'reveal' }
+  | { type: 'back-to-setup' }
+  | { type: 'back-to-ritual' }
+  | { type: 'restart-drawing' }
+  | { type: 'back-to-ready' }
   | { type: 'reset' }
 
 export function initialReadingState(): ReadingState {
-  return { stage: 'setup', spreadId: 'past-present-future', reversals: false, significator: null, facing: 'right', remaining: [], drawn: [], ritualStep: 0 }
+  return { stage: 'setup', spreadId: 'past-present-future', reversals: false, significator: null, facing: 'right', remaining: [], drawingDeck: [], drawn: [], ritualStep: 0 }
 }
 
 function requireStage(state: ReadingState, stage: ReadingState['stage']) {
@@ -57,12 +62,14 @@ export function readingReducer(state: ReadingState, action: ReadingAction): Read
         ? deck.find((card) => card.id === action.significatorId)
         : null
       if (state.spreadId === 'celtic-cross' && !significator) throw new Error('Choose a significator')
+      const remaining = action.cards.filter((card) => card.id !== significator?.id)
       return {
         ...state,
         stage: significator ? 'ritual' : 'drawing',
         significator: significator ?? null,
         facing: state.spreadId === 'celtic-cross' ? action.facing ?? 'right' : 'right',
-        remaining: action.cards.filter((card) => card.id !== significator?.id),
+        remaining,
+        drawingDeck: significator ? [] : remaining,
       }
     }
     case 'shuffle':
@@ -74,7 +81,8 @@ export function readingReducer(state: ReadingState, action: ReadingAction): Read
       requireStage(state, 'ritual')
       if (state.ritualStep % 2 !== 1) throw new Error('Shuffle the deck before cutting')
       const ritualStep = state.ritualStep + 1
-      return { ...state, remaining: cut(state.remaining, action.index), ritualStep, stage: ritualStep === 12 ? 'drawing' : 'ritual' }
+      const remaining = cut(state.remaining, action.index)
+      return { ...state, remaining, drawingDeck: ritualStep === 12 ? remaining : state.drawingDeck, ritualStep, stage: ritualStep === 12 ? 'drawing' : 'ritual' }
     }
     case 'automatic': {
       requireStage(state, 'ritual')
@@ -97,5 +105,18 @@ export function readingReducer(state: ReadingState, action: ReadingAction): Read
     case 'reveal':
       requireStage(state, 'ready')
       return { ...state, stage: 'results' }
+    case 'back-to-setup':
+      if (state.stage !== 'ritual' && (state.stage !== 'drawing' || state.drawn.length > 0)) throw new Error('Cannot return to setup from this stage')
+      return { ...state, stage: 'setup', remaining: [], drawingDeck: [], drawn: [], ritualStep: 0 }
+    case 'back-to-ritual':
+      requireStage(state, 'drawing')
+      if (state.spreadId !== 'celtic-cross' || state.drawn.length > 0) throw new Error('Cannot restart the ritual from this stage')
+      return { ...state, stage: 'ritual', remaining: state.drawingDeck, drawingDeck: [], ritualStep: 0 }
+    case 'restart-drawing':
+      if (state.stage !== 'drawing' && state.stage !== 'ready') throw new Error('Cannot restart drawing from this stage')
+      return { ...state, stage: 'drawing', remaining: state.drawingDeck, drawn: [] }
+    case 'back-to-ready':
+      requireStage(state, 'results')
+      return { ...state, stage: 'ready' }
   }
 }

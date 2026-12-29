@@ -1,3 +1,4 @@
+.draw-options { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .draw-progress { margin: 42px 0 18px; }
 .drawn-slots { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 0 auto 34px; }
 .drawn-slot { width: 49px; height: 76px; border: 1px dashed #846d54; color: #978268; display: grid; place-items: center; font-family: Georgia, serif; }

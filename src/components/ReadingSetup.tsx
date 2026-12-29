@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import type { Dispatch } from 'react'
 import { deck } from '../tarot/deck'
 import type { ReadingAction, ReadingState } from '../tarot/reading'
@@ -9,12 +8,15 @@ import './ReadingSetup.scss'
 type Props = {
   state: ReadingState
   dispatch: Dispatch<ReadingAction>
+  significator: string
+  facing: 'left' | 'right'
+  onSignificatorChange: (id: string) => void
+  onFacingChange: (facing: 'left' | 'right') => void
+  onBack: () => void
   onStart: (significatorId: string | undefined, facing: 'left' | 'right') => void
 }
 
-export function ReadingSetup({ state, dispatch, onStart }: Props) {
-  const [significator, setSignificator] = useState('')
-  const [facing, setFacing] = useState<'left' | 'right'>('right')
+export function ReadingSetup({ state, dispatch, significator, facing, onSignificatorChange, onFacingChange, onBack, onStart }: Props) {
   const celtic = state.spreadId === 'celtic-cross'
   return (
     <section className="flow-section setup-section">
@@ -43,11 +45,12 @@ export function ReadingSetup({ state, dispatch, onStart }: Props) {
       {celtic && (
         <div className="significator-fields">
           <p>First, choose a card to represent you or your question. This will stay at the heart of your spread.</p>
-          <label>Choose a significator<select value={significator} onChange={(event) => setSignificator(event.target.value)}><option value="">Select a card</option>{deck.map((card) => <option key={card.id} value={card.id}>{card.name}</option>)}</select></label>
-          <label>Which way does it face?<select value={facing} onChange={(event) => setFacing(event.target.value === 'left' ? 'left' : 'right')}><option value="right">Right</option><option value="left">Left</option></select></label>
+          <label>Choose a significator<select value={significator} onChange={(event) => onSignificatorChange(event.target.value)}><option value="">Select a card</option>{deck.map((card) => <option key={card.id} value={card.id}>{card.name}</option>)}</select></label>
+          <label>Which way does it face?<select value={facing} onChange={(event) => onFacingChange(event.target.value === 'left' ? 'left' : 'right')}><option value="right">Right</option><option value="left">Left</option></select></label>
         </div>
       )}
       <button className="primary-button" disabled={celtic && !significator} onClick={() => onStart(significator || undefined, facing)}>Begin drawing <span aria-hidden="true">↗</span></button>
+      <button className="text-button" onClick={onBack}>← Back to welcome</button>
       <p className="fine-print">The booklet Celtic Cross follows the Rider–Waite–Smith layout. Other spreads are adaptations.</p>
     </section>
   )

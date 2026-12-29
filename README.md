@@ -16,7 +16,9 @@ Styles are written in SCSS and compiled by Vite using Sass. Component-specific s
 
 ## Readings
 
-Choose from 13 readings, optionally enable reversed cards, and select face-down cards. The Rider–Waite–Smith booklet's Celtic Cross includes a chosen significator and a guided or automatic shuffle-and-cut ritual. The separate article-style Celtic Cross draws ten cards without a chosen significator.
+Choose from 13 readings, optionally enable reversed cards, and select face-down cards yourself or let the app choose them. The Rider–Waite–Smith booklet's Celtic Cross includes a chosen significator and a guided or automatic shuffle-and-cut ritual. The separate article-style Celtic Cross draws ten cards without a chosen significator.
+
+You can go back to change earlier choices. Returning to the drawing choice clears selected cards; returning to the booklet ritual starts it again.
 
 The Learn tarot section introduces the deck and reading basics, and provides a searchable card library with upright and reversed meanings.
 

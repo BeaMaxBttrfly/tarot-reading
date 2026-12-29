@@ -19,6 +19,7 @@ export function ReadingRitual({ state, dispatch, onAutomatic }: { state: Reading
         ? <button className="primary-button" onClick={() => dispatch({ type: 'shuffle', cards: shuffle(state.remaining, Math.random) })}>Shuffle the deck</button>
         : <button className="primary-button" onClick={() => dispatch({ type: 'cut', index: Math.floor(Math.random() * (state.remaining.length - 1)) + 1 })}>Cut the deck</button>}
       <button className="text-button" onClick={onAutomatic}>Complete the ritual automatically →</button>
+      <button className="text-button" onClick={() => dispatch({ type: 'back-to-setup' })}>← Back to setup</button>
     </section>
   )
 }

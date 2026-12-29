@@ -80,4 +80,14 @@ describe('reading flow', () => {
     expect(state.drawn[0].orientation).toBe('reversed')
     expect(readingReducer(state, { type: 'reset' })).toEqual(initialReadingState())
   })
+
+  it('restores the original deck order when changing the drawing choice', () => {
+    let state = readingReducer(initialReadingState(), { type: 'start', cards: deck })
+    state = readingReducer(state, { type: 'draw', index: 20, reversed: false })
+    state = readingReducer(state, { type: 'draw', index: 3, reversed: false })
+    state = readingReducer(state, { type: 'restart-drawing' })
+    expect(state.stage).toBe('drawing')
+    expect(state.drawn).toHaveLength(0)
+    expect(state.remaining.map((card) => card.id)).toEqual(deck.map((card) => card.id))
+  })
 })

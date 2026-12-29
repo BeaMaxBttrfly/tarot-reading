@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
@@ -8,7 +8,10 @@ import { deck } from './tarot/deck'
 import { initialReadingState } from './tarot/reading'
 import { spreads } from './tarot/spreads'
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
 
 describe('learning tarot', () => {
   it('opens the guide from the welcome screen and returns without starting a reading', async () => {
@@ -75,6 +78,7 @@ describe('a reading', () => {
     await user.click(screen.getByRole('radio', { name: /celtic cross \(article\)/i }))
     expect(screen.queryByLabelText(/choose a significator/i)).toBeNull()
     await user.click(screen.getByRole('button', { name: /begin drawing/i }))
+    await user.click(screen.getByRole('button', { name: /choose my own cards/i }))
     for (let i = 0; i < 10; i++) await user.click(screen.getByRole('button', { name: 'Choose card 1' }))
     await user.click(screen.getByRole('button', { name: /reveal/i }))
     const layout = screen.getByRole('group', { name: /celtic cross layout/i })
@@ -97,7 +101,7 @@ describe('a reading', () => {
         card: deck[index], position, orientation: 'upright' as const,
       })),
     }
-    render(<ReadingResults state={state} onReset={() => {}} />)
+    render(<ReadingResults state={state} onReset={() => {}} onBack={() => {}} />)
     expect(within(screen.getByRole('group', { name: layoutName })).getAllByRole('img')).toHaveLength(count)
   })
 
@@ -110,7 +114,7 @@ describe('a reading', () => {
         card: deck[index], position, orientation: 'upright' as const,
       })),
     }
-    render(<ReadingResults state={state} onReset={() => {}} />)
+    render(<ReadingResults state={state} onReset={() => {}} onBack={() => {}} />)
     const star = screen.getByRole('group', { name: 'Pentagram layout' }).querySelector('svg.pentagram-lines')
     expect(star?.getAttribute('aria-hidden')).toBe('true')
     expect(star?.querySelector('path')).toBeTruthy()
@@ -128,7 +132,7 @@ describe('a reading', () => {
       spreadId: 'yes-no' as const,
       drawn: [{ card, position: spreads['yes-no'].positions[0], orientation }],
     }
-    render(<ReadingResults state={state} onReset={() => {}} />)
+    render(<ReadingResults state={state} onReset={() => {}} onBack={() => {}} />)
     expect(screen.getByText(lean)).toBeTruthy()
     expect(screen.getByText(card[orientation])).toBeTruthy()
   })
@@ -142,7 +146,7 @@ describe('a reading', () => {
           spreadId: 'yes-no' as const,
           drawn: [{ card, position: spreads['yes-no'].positions[0], orientation }],
         }
-        render(<ReadingResults state={state} onReset={() => {}} />)
+        render(<ReadingResults state={state} onReset={() => {}} onBack={() => {}} />)
         expect(screen.getByText(/^(Leans yes|Leans no|Not clear just yet)$/)).toBeTruthy()
         cleanup()
       }
@@ -157,7 +161,7 @@ describe('a reading', () => {
       significator: deck[0],
       drawn: [{ card: deck[1], position: spreads['celtic-cross'].positions[1], orientation }],
     }
-    render(<ReadingResults state={state} onReset={() => {}} />)
+    render(<ReadingResults state={state} onReset={() => {}} onBack={() => {}} />)
     const layout = screen.getByRole('group', { name: 'Celtic Cross layout' })
     const crossing = within(layout).getByLabelText(`The crossing: The Magician, ${orientation}`)
     expect(crossing.classList.contains('cross-obstacle')).toBe(true)
@@ -169,7 +173,8 @@ describe('a reading', () => {
     render(<App />)
     await user.click(screen.getByRole('button', { name: /begin your reading/i }))
     await user.click(screen.getByRole('button', { name: /begin drawing/i }))
-    screen.getByRole('button', { name: 'Choose card 1' }).focus()
+    await user.click(screen.getByRole('button', { name: /choose my own cards/i }))
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Choose card 1' }))
     await user.keyboard('{Enter}')
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Choose card 1' }))
     await user.keyboard('{Enter}')
@@ -182,6 +187,7 @@ describe('a reading', () => {
     await user.click(screen.getByRole('button', { name: /begin your reading/i }))
     await user.click(screen.getByRole('button', { name: /begin drawing/i }))
     expect(document.activeElement).toBe(screen.getByRole('main'))
+    await user.click(screen.getByRole('button', { name: /choose my own cards/i }))
     for (let i = 1; i <= 3; i++) {
       expect(screen.getByText(`Choose card ${i} of 3`)).toBeTruthy()
       await user.click(screen.getByRole('button', { name: 'Choose card 1' }))
@@ -205,6 +211,7 @@ describe('a reading', () => {
       await user.click(screen.getByRole('button', { name: /shuffle the deck/i }))
       await user.click(screen.getByRole('button', { name: /cut the deck/i }))
     }
+    await user.click(screen.getByRole('button', { name: /choose my own cards/i }))
     for (let i = 0; i < 10; i++) await user.click(screen.getByRole('button', { name: 'Choose card 1' }))
     await user.click(screen.getByRole('button', { name: /reveal/i }))
     const results = screen.getByRole('region', { name: /your reading/i })
@@ -214,5 +221,172 @@ describe('a reading', () => {
     const layout = within(results).getByRole('group', { name: 'Celtic Cross layout' })
     expect(within(layout).getByLabelText(/significator: the fool/i)).toBeTruthy()
     expect(within(layout).getByLabelText(/the crossing/i)).toBeTruthy()
+  })
+
+  it.each([
+    ['one card', 1],
+    ['past, present, future', 3],
+    ['wheel of the year ahead', 12],
+  ] as const)('automatically selects distinct cards for %s without revealing them', async (spread, count) => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: /begin your reading/i }))
+    await user.click(screen.getByRole('radio', { name: new RegExp(`^${spread}`, 'i') }))
+    await user.click(screen.getByRole('button', { name: /begin drawing/i }))
+    expect(screen.getByRole('button', { name: /choose my own cards/i })).toBeTruthy()
+    expect(screen.queryByRole('group', { name: /face-down deck/i })).toBeNull()
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    await user.click(screen.getByRole('button', { name: /choose for me/i }))
+    expect(screen.queryByRole('region', { name: /your reading/i })).toBeNull()
+    await user.click(screen.getByRole('button', { name: /reveal my reading/i }))
+    const cards = within(screen.getByRole('region', { name: /your reading/i })).getAllByRole('article')
+    expect(cards).toHaveLength(count)
+    expect(new Set(cards.map((card) => within(card).getByRole('heading', { level: 3 }).textContent)).size).toBe(count)
+    expect(screen.getAllByText('Upright')).toHaveLength(count)
+  })
+
+  it('respects reversed cards when selecting automatically', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: /begin your reading/i }))
+    await user.click(screen.getByRole('checkbox', { name: /reversed/i }))
+    await user.click(screen.getByRole('button', { name: /begin drawing/i }))
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    await user.click(screen.getByRole('button', { name: /choose for me/i }))
+    await user.click(screen.getByRole('button', { name: /reveal my reading/i }))
+    expect(screen.getAllByText('Reversed')).toHaveLength(3)
+  })
+
+  it('uses the random selection rather than always taking the first card', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: /begin your reading/i }))
+    await user.click(screen.getByRole('radio', { name: /^one card/i }))
+    vi.spyOn(Math, 'random').mockReturnValue(0.999)
+    await user.click(screen.getByRole('button', { name: /begin drawing/i }))
+    await user.click(screen.getByRole('button', { name: /choose for me/i }))
+    await user.click(screen.getByRole('button', { name: /reveal my reading/i }))
+    expect(within(screen.getByRole('article')).getByRole('heading', { name: 'King of Pentacles' })).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: /start a new reading/i }))
+    await user.click(screen.getByRole('button', { name: /begin drawing/i }))
+    expect(screen.getByRole('button', { name: /choose for me/i })).toBeTruthy()
+  })
+
+  it('automatically selects the booklet Celtic Cross after its ritual without drawing its significator', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: /begin your reading/i }))
+    await user.click(screen.getByRole('radio', { name: /celtic cross \(booklet\)/i }))
+    await user.selectOptions(screen.getByLabelText(/choose a significator/i), 'major-0')
+    await user.click(screen.getByRole('button', { name: /begin drawing/i }))
+    expect(screen.queryByRole('button', { name: /choose for me/i })).toBeNull()
+    await user.click(screen.getByRole('button', { name: /complete the ritual automatically/i }))
+    await user.click(screen.getByRole('button', { name: /choose for me/i }))
+    await user.click(screen.getByRole('button', { name: /reveal my reading/i }))
+    const results = screen.getByRole('region', { name: /your reading/i })
+    const cards = within(results).getAllByRole('article')
+    const names = cards.map((card) => within(card).getByRole('heading', { level: 3 }).textContent)
+    expect(cards).toHaveLength(10)
+    expect(new Set(names).size).toBe(10)
+    expect(names).not.toContain('The Fool')
+    expect(within(results).getByLabelText(/significator: the fool/i)).toBeTruthy()
+  })
+
+  it('returns to welcome and restores the setup choices', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: /begin your reading/i }))
+    await user.click(screen.getByRole('radio', { name: /celtic cross \(booklet\)/i }))
+    await user.click(screen.getByRole('checkbox', { name: /reversed/i }))
+    await user.selectOptions(screen.getByLabelText(/choose a significator/i), 'major-0')
+    await user.selectOptions(screen.getByLabelText(/which way does it face/i), 'left')
+    await user.click(screen.getByRole('button', { name: /back to welcome/i }))
+    await user.click(screen.getByRole('button', { name: /begin your reading/i }))
+    expect((screen.getByRole('radio', { name: /celtic cross \(booklet\)/i }) as HTMLInputElement).checked).toBe(true)
+    expect((screen.getByRole('checkbox', { name: /reversed/i }) as HTMLInputElement).checked).toBe(true)
+    expect((screen.getByLabelText(/choose a significator/i) as HTMLSelectElement).value).toBe('major-0')
+    expect((screen.getByLabelText(/which way does it face/i) as HTMLSelectElement).value).toBe('left')
+  })
+
+  it('returns from the drawing choice to setup and keeps the selected options', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: /begin your reading/i }))
+    await user.click(screen.getByRole('radio', { name: /^one card/i }))
+    await user.click(screen.getByRole('checkbox', { name: /reversed/i }))
+    await user.click(screen.getByRole('button', { name: /begin drawing/i }))
+    await user.click(screen.getByRole('button', { name: /back to.*setup/i }))
+    expect((screen.getByRole('radio', { name: /^one card/i }) as HTMLInputElement).checked).toBe(true)
+    expect((screen.getByRole('checkbox', { name: /reversed/i }) as HTMLInputElement).checked).toBe(true)
+  })
+
+  it('clears partial manual draws when returning to the drawing choice', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: /begin your reading/i }))
+    await user.click(screen.getByRole('button', { name: /begin drawing/i }))
+    await user.click(screen.getByRole('button', { name: /choose my own cards/i }))
+    await user.click(screen.getByRole('button', { name: 'Choose card 1' }))
+    expect(screen.getByText('Choose card 2 of 3')).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: /back to.*drawing choice/i }))
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: /choose my own cards/i }))
+    await user.click(screen.getByRole('button', { name: /choose my own cards/i }))
+    expect(screen.getByText('Choose card 1 of 3')).toBeTruthy()
+    expect(within(screen.getByRole('group', { name: /face-down deck/i })).getAllByRole('button')).toHaveLength(78)
+  })
+
+  it('returns from results to the same ready reading, then allows a fresh drawing choice', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: /begin your reading/i }))
+    await user.click(screen.getByRole('button', { name: /begin drawing/i }))
+    await user.click(screen.getByRole('button', { name: /choose for me/i }))
+    await user.click(screen.getByRole('button', { name: /reveal my reading/i }))
+    const readCards = () => within(screen.getByRole('region', { name: /your reading/i }))
+      .getAllByRole('article').map((card) => ({
+        name: within(card).getByRole('heading', { level: 3 }).textContent,
+        orientation: within(card).getByText(/^(upright|reversed)$/i).textContent,
+      }))
+    const cards = readCards()
+    await user.click(screen.getByRole('button', { name: /back to.*cards/i }))
+    await user.click(screen.getByRole('button', { name: /reveal my reading/i }))
+    expect(readCards()).toEqual(cards)
+    await user.click(screen.getByRole('button', { name: /back to.*cards/i }))
+    await user.click(screen.getByRole('button', { name: /back to.*drawing choice/i }))
+    await user.click(screen.getByRole('button', { name: /choose my own cards/i }))
+    expect(screen.getByText('Choose card 1 of 3')).toBeTruthy()
+    expect(within(screen.getByRole('group', { name: /face-down deck/i })).getAllByRole('button')).toHaveLength(78)
+  })
+
+  it('restarts the booklet ritual on back and preserves its setup choices', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: /begin your reading/i }))
+    await user.click(screen.getByRole('radio', { name: /celtic cross \(booklet\)/i }))
+    await user.selectOptions(screen.getByLabelText(/choose a significator/i), 'major-0')
+    await user.selectOptions(screen.getByLabelText(/which way does it face/i), 'left')
+    await user.click(screen.getByRole('checkbox', { name: /reversed/i }))
+    await user.click(screen.getByRole('button', { name: /begin drawing/i }))
+    await user.click(screen.getByRole('button', { name: /complete the ritual automatically/i }))
+    await user.click(screen.getByRole('button', { name: /choose for me/i }))
+    await user.click(screen.getByRole('button', { name: /back to.*drawing choice/i }))
+    await user.click(screen.getByRole('button', { name: /choose my own cards/i }))
+    expect(within(screen.getByRole('group', { name: /face-down deck/i })).getAllByRole('button')).toHaveLength(77)
+    await user.click(screen.getByRole('button', { name: /back to.*drawing choice/i }))
+    await user.click(screen.getByRole('button', { name: /back to.*ritual/i }))
+    expect(screen.getByRole('button', { name: /shuffle the deck/i })).toBeTruthy()
+    expect(screen.getByText(/reader.*round 1 of 3/i)).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: /back to.*setup/i }))
+    expect((screen.getByLabelText(/choose a significator/i) as HTMLSelectElement).value).toBe('major-0')
+    expect((screen.getByLabelText(/which way does it face/i) as HTMLSelectElement).value).toBe('left')
+    expect((screen.getByRole('checkbox', { name: /reversed/i }) as HTMLInputElement).checked).toBe(true)
+    await user.selectOptions(screen.getByLabelText(/choose a significator/i), 'major-1')
+    await user.click(screen.getByRole('button', { name: /begin drawing/i }))
+    await user.click(screen.getByRole('button', { name: /complete the ritual automatically/i }))
+    await user.click(screen.getByRole('button', { name: /choose for me/i }))
+    await user.click(screen.getByRole('button', { name: /reveal my reading/i }))
+    const results = screen.getByRole('region', { name: /your reading/i })
+    expect(within(results).getByLabelText(/significator: the magician/i)).toBeTruthy()
+    expect(within(results).getAllByRole('article').map((card) => within(card).getByRole('heading', { level: 3 }).textContent)).not.toContain('The Magician')
   })
 })
